@@ -83,7 +83,8 @@ public static class SFTP
     ///
     /// Destination directory has one additional macro:
     ///
-    /// - %SourceRelativeDirectory% = will be replaced with the relative path from source directory to file's directory during recursive downloads.
+    /// - %SourceRelativeDirectory% = will be replaced with the relative path from source directory to file's directory
+    ///   during recursive downloads or when using FilePaths. With FilePaths and no source directory, '/' is used as the root.
     ///   Empty for files in root source directory. Example: for source '/upload/' and file '/upload/sub1/sub2/file.txt',
     ///   macro expands to 'sub1\sub2\'. Use in Destination.Directory like 'C:\download\%SourceRelativeDirectory%'
     ///   to preserve source folder structure.

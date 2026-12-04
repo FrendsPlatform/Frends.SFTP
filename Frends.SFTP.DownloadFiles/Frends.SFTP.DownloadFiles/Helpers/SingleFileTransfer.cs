@@ -27,7 +27,7 @@ internal class SingleFileTransfer
             destinationDirectoryWithMacrosExtended,
             file.RelativeDirectoryPath);
 
-        if (!string.IsNullOrEmpty(file.RelativeDirectoryPath) && destinationDirectoryWithMacrosExtended.Contains("%SourceRelativeDirectory%", StringComparison.OrdinalIgnoreCase))
+        if (!string.IsNullOrEmpty(file.RelativeDirectoryPath) && renamingPolicy.ContainsSourceRelativeDirectoryMacro(destinationDirectoryWithMacrosExtended))
         {
             if (!Directory.Exists(finalDestinationDirectory))
             {

@@ -7,6 +7,7 @@ namespace Frends.SFTP.DownloadFiles.Helpers;
 /// </summary>
 internal class RenamingPolicy
 {
+    private const string SourceRelativeDirectoryMacro = "%SourceRelativeDirectory%";
     private readonly IDictionary<string, Func<string, string>> macroHandlers;
     private readonly IDictionary<string, Func<string, string>> sourceFileNameMacroHandlers;
 
@@ -65,9 +66,14 @@ internal class RenamingPolicy
 
         return Regex.Replace(
             path,
-            Regex.Escape("%SourceRelativeDirectory%"),
+            Regex.Escape(SourceRelativeDirectoryMacro),
             relativeDirectoryPath ?? string.Empty,
             RegexOptions.IgnoreCase);
+    }
+
+    internal bool ContainsSourceRelativeDirectoryMacro(string path)
+    {
+        return path.Contains(SourceRelativeDirectoryMacro, StringComparison.OrdinalIgnoreCase);
     }
 
     internal string CreateRemoteFileNameForRename(string originalFilePath, string sourceOperationTo)
