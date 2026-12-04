@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.1.0] - 2026-12-04
+
+### Changed
+
+- Added migration.json file
+
 ## [5.0.0] - 2026-11-09
 
 ### Changed

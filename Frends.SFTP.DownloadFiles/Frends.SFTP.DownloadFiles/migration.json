@@ -1,0 +1,33 @@
+[
+  {
+    "Task": "Frends.SFTP.DownloadFiles.SFTP.DownloadFiles",
+    "Migrations": [
+      {
+        "Version": "5.0.0",
+        "Description": "Migrate 4.x parameters to the 5.0 input structure and rename the failure option.",
+        "Migration": [
+          {
+            "Type": "Copy",
+            "Source": "Source",
+            "Target": "Input.Source"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Destination",
+            "Target": "Input.Destination"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Info",
+            "Target": "Input.Info"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Options.ThrowErrorOnFail",
+            "Target": "Options.ThrowErrorOnFailure"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
@@ -8,7 +8,7 @@
         <AssemblyName>Frends.SFTP.DownloadFiles</AssemblyName>
         <RootNamespace>Frends.SFTP.DownloadFiles</RootNamespace>
 
-        <Version>5.0.0</Version>
+        <Version>5.1.0</Version>
         <Authors>Frends</Authors>
         <Copyright>Frends</Copyright>
         <Company>Frends</Company>
@@ -22,10 +22,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <None Include="FrendsTaskMetadata.json" Pack="true" PackagePath="/">
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-        </None>
-        <AdditionalFiles Include="FrendsTaskMetadata.json" />
+        <Content Include="migration.json" PackagePath="/" Pack="true"/>
+        <Content Include="../CHANGELOG.md" PackagePath="/" Pack="true"/>
+        <Content Include="FrendsTaskMetadata.json"
+                 Pack="true"
+                 PackagePath="/"
+                 CopyToOutputDirectory="PreserveNewest"/>
+        <AdditionalFiles Include="FrendsTaskMetadata.json"/>
         <None Include="../../ApacheLicense.txt" Pack="true" PackagePath="/">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
