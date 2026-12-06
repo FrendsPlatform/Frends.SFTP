@@ -42,6 +42,17 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
             return connection;
         }
 
+        internal static void ClearUploadDirectory()
+        {
+            using (var client = new SftpClient(_dockerAddress, _dockerPort, _dockerUser, _dockerPwd))
+            {
+                client.Connect();
+                if (client.Exists(_baseDir))
+                    DeleteDirectory(client, _baseDir);
+                client.Disconnect();
+            }
+        }
+
         internal static void DeleteDirectory(SftpClient client, string dir)
         {
 
@@ -243,24 +254,22 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
         internal static Tuple<string, string, byte[]> GetServerFingerPrintsAndHostKey()
         {
             Tuple<string, string, byte[]> result = null;
-            using (var client = new SftpClient(_dockerAddress, 2222, _dockerUser, _dockerPwd))
+            using var client = new SftpClient(_dockerAddress, _dockerPort, _dockerUser, _dockerPwd);
+            client.ConnectionInfo.HostKeyAlgorithms.Clear();
+            client.ConnectionInfo.HostKeyAlgorithms.Add("ssh-rsa", (data) =>
             {
-                client.ConnectionInfo.HostKeyAlgorithms.Clear();
-                client.ConnectionInfo.HostKeyAlgorithms.Add("ssh-rsa", (data) =>
-                {
-                    var sshKeyData = new SshKeyData(data);
-                    return new KeyHostAlgorithm("ssh-rsa", new RsaKey(sshKeyData));
-                });
+                var sshKeyData = new SshKeyData(data);
+                return new KeyHostAlgorithm("ssh-rsa", new RsaKey(sshKeyData));
+            });
 
-                client.HostKeyReceived += delegate (object sender, HostKeyEventArgs e)
-                {
-                    result = new Tuple<string, string, byte[]>(e.FingerPrintMD5, e.FingerPrintSHA256, e.HostKey);
-                    e.CanTrust = true;
-                };
+            client.HostKeyReceived += delegate (object sender, HostKeyEventArgs e)
+            {
+                result = new Tuple<string, string, byte[]>(e.FingerPrintMD5, e.FingerPrintSHA256, e.HostKey);
+                e.CanTrust = true;
+            };
 
-                client.Connect();
-                client.Disconnect();
-            }
+            client.Connect();
+            client.Disconnect();
             return result;
         }
 
