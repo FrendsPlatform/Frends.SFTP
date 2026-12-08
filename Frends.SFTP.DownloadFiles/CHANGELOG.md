@@ -1,15 +1,29 @@
 # Changelog
 
-## [5.1.0] - 2026-12-04
+## [5.1.0] - 2026-12-08
+
+### Important
+
+- Version 5.0.0 has been unlisted from the feed. It changed the Task parameters
+  but did not include migration data. Use 5.1.0 instead.
+- Updating from 4.x to 5.1.0 currently requires manual parameter changes. See
+  "Breaking changes" under 5.0.0 for each change (old name → new name).
+- This package includes migration data (`migration.json`). In an upcoming version, Frends will apply these parameter
+  changes automatically when you
+  update the Task. Until then the data is not used.
 
 ### Changed
 
 - Added `migration.json` file
-- `%SourceRelativeDirectory%` now preserves the source folder structure when downloading files specified with
-    `FilePaths` (Previously this feature was available only for recursive download with usage of Input.Source.Directory).
+- `%SourceRelativeDirectory%` now preserves source folders when downloading files specified with
+  `FilePaths`. Previously, this feature was available only for recursive downloads using `Input.Source.Directory`;
+  explicitly selected files were written directly into the destination root. Remove `%SourceRelativeDirectory%` from
+  `Destination.Directory` to retain flat output.
 
+## [5.0.0] - 2026-11-09 (UNLISTED, use 6.0.0)
 
-## [5.0.0] - 2026-11-09
+> This version is no longer available in the feed. Use 5.1.0, which includes the
+> automatic migration for these changes.
 
 ### Changed
 

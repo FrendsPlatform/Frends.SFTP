@@ -367,6 +367,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
 
         [TestCase("/upload/", "%SourceRelativeDirectory%")]
         [TestCase("./upload/", "%SourceRelativeDirectory%")]
+        [TestCase("/upload/.", "%SourceRelativeDirectory%")]
         [TestCase("/upload/", "%sourcerelativedirectory%")]
         public async Task DownloadFiles_TestWithFilePathsPreservesSourceRelativeDirectory(string sourceDirectory, string macro)
         {
@@ -401,6 +402,58 @@ namespace Frends.SFTP.DownloadFiles.Tests
                 Path.Combine(_destWorkDir, "sub1", "sub2", "file2.txt")
             }, result.TransferredDestinationFilePaths);
             Assert.IsTrue(File.Exists(Path.Combine(_destWorkDir, "sub1", "sub2", "file2.txt")));
+        }
+
+        [Test]
+        public async Task DownloadFiles_TestWithEmptyFilePathsAndMissingSourceDirectoryReturnsFailureWhenPreservingDirectory()
+        {
+            var source = new Source
+            {
+                Directory = "/upload/missing",
+                Action = SourceAction.Error,
+                Operation = SourceOperation.Nothing,
+                FilePaths = Array.Empty<string>()
+            };
+            var destination = new Destination
+            {
+                Directory = Path.Combine(_destWorkDir, "%SourceRelativeDirectory%"),
+                Action = DestinationAction.Error
+            };
+            _options.ThrowErrorOnFailure = false;
+
+            var result = await SFTP.DownloadFiles(new Input { Source = source, Destination = destination, Info = _info }, _connection, _options, CancellationToken.None);
+
+            Assert.IsFalse(result.Success);
+            StringAssert.Contains("Directory '/upload/missing' doesn't exists.", result.UserResultMessage);
+        }
+
+        [Test]
+        public async Task DownloadFiles_TestWithFilePathsPreservesDollarSequencesInDirectoryNames()
+        {
+            Lib.Helpers.UploadTestFilesMultiDir(new Dictionary<string, List<string>>
+            {
+                { "/upload/$&/", new List<string> { "file.txt" } }
+            });
+
+            var source = new Source
+            {
+                Directory = "/upload/",
+                Action = SourceAction.Error,
+                Operation = SourceOperation.Nothing,
+                FilePaths = new[] { "/upload/$&/file.txt" }
+            };
+            var destination = new Destination
+            {
+                Directory = Path.Combine(_destWorkDir, "%SourceRelativeDirectory%"),
+                Action = DestinationAction.Error
+            };
+
+            var result = await SFTP.DownloadFiles(new Input { Source = source, Destination = destination, Info = _info }, _connection, _options, CancellationToken.None);
+
+            Assert.IsTrue(result.Success);
+            CollectionAssert.AreEqual(
+                new[] { Path.Combine(_destWorkDir, "$&", "file.txt") },
+                result.TransferredDestinationFilePaths);
         }
 
         [Test]

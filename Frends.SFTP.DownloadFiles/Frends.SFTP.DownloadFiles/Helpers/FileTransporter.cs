@@ -662,7 +662,10 @@ internal class FileTransporter
         if (filePaths != null)
         {
             var preserveSourceDirectory = renamingPolicy.ContainsSourceRelativeDirectoryMacro(DestinationDirectoryWithMacrosExtended);
-            var rootDirectory = preserveSourceDirectory && !SourceDirectoryWithMacrosExtended.StartsWith('/')
+            if (preserveSourceDirectory && !client.Exists(SourceDirectoryWithMacrosExtended))
+                return new Tuple<List<FileItem>, bool>(fileItems, false);
+
+            var rootDirectory = preserveSourceDirectory
                 ? client.Get(SourceDirectoryWithMacrosExtended).FullName
                 : SourceDirectoryWithMacrosExtended;
 

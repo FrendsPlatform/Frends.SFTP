@@ -67,7 +67,7 @@ internal class RenamingPolicy
         return Regex.Replace(
             path,
             Regex.Escape(SourceRelativeDirectoryMacro),
-            relativeDirectoryPath ?? string.Empty,
+            _ => relativeDirectoryPath ?? string.Empty,
             RegexOptions.IgnoreCase);
     }
 
