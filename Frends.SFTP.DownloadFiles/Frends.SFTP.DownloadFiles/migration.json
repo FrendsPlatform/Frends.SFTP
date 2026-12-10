@@ -8,18 +8,108 @@
         "Migration": [
           {
             "Type": "Copy",
-            "Source": "Source",
-            "Target": "Input.Source"
+            "Source": "Source.Directory",
+            "Target": "Input.Source.Directory"
           },
           {
             "Type": "Copy",
-            "Source": "Destination",
-            "Target": "Input.Destination"
+            "Source": "Source.FileName",
+            "Target": "Input.Source.FileName"
           },
           {
             "Type": "Copy",
-            "Source": "Info",
-            "Target": "Input.Info"
+            "Source": "Source.IncludeSubdirectories",
+            "Target": "Input.Source.IncludeSubdirectories"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Source.Action",
+            "Target": "Input.Source.Action"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Source.Operation",
+            "Target": "Input.Source.Operation"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Source.FileNameAfterTransfer",
+            "Target": "Input.Source.FileNameAfterTransfer"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Source.DirectoryToMoveAfterTransfer",
+            "Target": "Input.Source.DirectoryToMoveAfterTransfer"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Source.FilePaths",
+            "Target": "Input.Source.FilePaths"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Destination.Directory",
+            "Target": "Input.Destination.Directory"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Destination.FileName",
+            "Target": "Input.Destination.FileName"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Destination.FileNameEncoding",
+            "Target": "Input.Destination.FileNameEncoding"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Destination.EnableBomForFileName",
+            "Target": "Input.Destination.EnableBomForFileName"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Destination.Action",
+            "Target": "Input.Destination.Action"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Destination.AddNewLine",
+            "Target": "Input.Destination.AddNewLine"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Destination.FileContentEncoding",
+            "Target": "Input.Destination.FileContentEncoding"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Destination.FileContentEncodingInString",
+            "Target": "Input.Destination.FileContentEncodingInString"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Destination.EnableBomForContent",
+            "Target": "Input.Destination.EnableBomForContent"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Info.TransferName",
+            "Target": "Input.Info.TransferName"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Info.WorkDir",
+            "Target": "Input.Info.WorkDir"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Info.ProcessUri",
+            "Target": "Input.Info.ProcessUri"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Info.TaskExecutionID",
+            "Target": "Input.Info.TaskExecutionID"
           },
           {
             "Type": "Copy",
