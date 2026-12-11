@@ -1,10 +1,31 @@
 # Changelog
 
-## [5.0.0] - 2026-11-09
+## [5.1.0] - 2026-12-08
+
+### Important
+
+- This package adds migration file (migration.json) for automatic migration. At the time of writing, this Frends feature
+  is not available and will be added in a future Frends release.
 
 ### Changed
 
-- **[Breaking Change]** The Task now takes `Input`, `Connection` and `Options` parameters. The `Source`, `Destination` and `Info` parameters have moved under the new `Input` parameter as `Input.Source`, `Input.Destination` and `Input.Info`.
+- Added `migration.json` file
+- `%SourceRelativeDirectory%` now preserves source folders when downloading files specified with
+  `FilePaths`. Previously, this feature was available only for recursive downloads using `Input.Source.Directory`;
+  explicitly selected files were written directly into the destination root. Remove `%SourceRelativeDirectory%` from
+  `Destination.Directory` to retain flat output.
+
+## [5.0.0] - 2026-11-09 (UNLISTED, use 5.1.0)
+
+> This version has been unlisted from the official NuGet feed and is no longer available for new installations or
+> upgrades.
+> Please use 5.1.0 instead. Existing 5.0.0 installations can remain as they are.
+
+### Changed
+
+- **[Breaking Change]** The Task now takes `Input`, `Connection` and `Options` parameters. The `Source`, `Destination`
+  and `Info` parameters have moved under the new `Input` parameter as `Input.Source`, `Input.Destination` and
+  `Input.Info`.
 - **[Breaking Change]** Renamed the `Options.ThrowErrorOnFail` property to `Options.ThrowErrorOnFailure`.
 - The Task is now built for .NET 8.
 - Updated the SSH.NET library to a version 2026.0.0 without known security vulnerabilities.
@@ -18,14 +39,18 @@
 
 ### Fixed
 
-- An empty or unknown encoding name now gives a clear error message ("Unknown encoding: '...'") instead of a NullReferenceException.
+- An empty or unknown encoding name now gives a clear error message ("Unknown encoding: '...'") instead of a
+  NullReferenceException.
 - Fixed iso-8859-1 and other built-in .NET encodings not being found when entered as a custom encoding.
 
 ## [4.1.0] - 2026-05-22
 
 ### Added
 
-- Added support for %SourceRelativeDirectory% macro in Destination.Directory. This macro preserves the source folder structure during download when used with Source.IncludeSubdirectories=true. For files in the root source directory, the macro expands to an empty string. Example: for source '/upload/' and file '/upload/sub1/sub2/file.txt', the macro expands to 'sub1\sub2\'.
+- Added support for %SourceRelativeDirectory% macro in Destination.Directory. This macro preserves the source folder
+  structure during download when used with Source.IncludeSubdirectories=true. For files in the root source directory,
+  the macro expands to an empty string. Example: for source '/upload/' and file '/upload/sub1/sub2/file.txt', the macro
+  expands to 'sub1\sub2\'.
 
 ## [4.0.0] - 2026-04-26
 

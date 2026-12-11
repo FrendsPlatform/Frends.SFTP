@@ -23,7 +23,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
         }
 
         [Test]
-        public void DownloadFiles_TestTransferWithoutSourceDirectoryShouldThrow()
+        public async Task DownloadFiles_TestTransferWithoutSourceDirectoryShouldThrow()
         {
             var source = new Source
             {
@@ -33,7 +33,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
                 Operation = _source.Operation,
             };
 
-            var ex = Assert.ThrowsAsync<Exception>(async () => await SFTP.DownloadFiles(new Input { Source = source, Destination = _destination, Info = _info }, _connection, _options, new CancellationToken()));
+            var ex = await Assert.ThrowsAsync<Exception>(async () => await SFTP.DownloadFiles(new Input { Source = source, Destination = _destination, Info = _info }, _connection, _options, new CancellationToken()));
             Assert.IsTrue(ex.Message.Contains("No source"));
         }
 
@@ -279,7 +279,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
         }
 
         [Test]
-        public void DownloadFiles_InvalidEncodingNameShouldThrowClearError()
+        public async Task DownloadFiles_InvalidEncodingNameShouldThrowClearError()
         {
             var source = new Source
             {
@@ -297,7 +297,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
                 FileNameEncodingInString = "iso-invalid-encoding"
             };
 
-            var ex = Assert.CatchAsync<Exception>(async () => await SFTP.DownloadFiles(new Input { Source = source, Destination = destination, Info = _info }, _connection, _options, new CancellationToken()));
+            var ex = await Assert.CatchAsync<Exception>(async () => await SFTP.DownloadFiles(new Input { Source = source, Destination = destination, Info = _info }, _connection, _options, new CancellationToken()));
             Assert.IsTrue(ex.Message.Contains("Unknown encoding: 'iso-invalid-encoding'"), ex.Message);
         }
 
@@ -363,6 +363,128 @@ namespace Frends.SFTP.DownloadFiles.Tests
             Assert.IsTrue(result.Success);
             Assert.AreNotEqual(filePaths[0], result.TransferredFileNames.ToList()[0]);
             Assert.AreEqual(Path.GetFileName(filePaths[0]), result.TransferredFileNames.ToList()[0]);
+        }
+
+        [TestCase("/upload/", "%SourceRelativeDirectory%")]
+        [TestCase("./upload/", "%SourceRelativeDirectory%")]
+        [TestCase("/upload/.", "%SourceRelativeDirectory%")]
+        [TestCase("/upload/", "%sourcerelativedirectory%")]
+        public async Task DownloadFiles_TestWithFilePathsPreservesSourceRelativeDirectory(string sourceDirectory, string macro)
+        {
+            Lib.Helpers.UploadTestFilesMultiDir(new Dictionary<string, List<string>>
+            {
+                { "/upload/", new List<string> { "root.txt" } },
+                { "/upload/sub1/", new List<string> { "file1.txt" } },
+                { "/upload/sub1/sub2/", new List<string> { "file2.txt" } }
+            });
+
+            var source = new Source
+            {
+                Directory = sourceDirectory,
+                Action = SourceAction.Error,
+                Operation = SourceOperation.Nothing,
+                FilePaths = new[] { "/upload/root.txt", "/upload/sub1/file1.txt", "/upload/sub1/sub2/file2.txt" }
+            };
+            var destination = new Destination
+            {
+                Directory = Path.Combine(_destWorkDir, macro),
+                Action = DestinationAction.Error
+            };
+
+            var result = await SFTP.DownloadFiles(new Input { Source = source, Destination = destination, Info = _info }, _connection, _options, CancellationToken.None);
+
+            Assert.IsTrue(result.Success);
+            Assert.AreEqual(3, result.SuccessfulTransferCount);
+            CollectionAssert.AreEquivalent(new[]
+            {
+                Path.Combine(_destWorkDir, "root.txt"),
+                Path.Combine(_destWorkDir, "sub1", "file1.txt"),
+                Path.Combine(_destWorkDir, "sub1", "sub2", "file2.txt")
+            }, result.TransferredDestinationFilePaths);
+            Assert.IsTrue(File.Exists(Path.Combine(_destWorkDir, "sub1", "sub2", "file2.txt")));
+        }
+
+        [Test]
+        public async Task DownloadFiles_TestWithEmptyFilePathsAndMissingSourceDirectoryReturnsFailureWhenPreservingDirectory()
+        {
+            var source = new Source
+            {
+                Directory = "/upload/missing",
+                Action = SourceAction.Error,
+                Operation = SourceOperation.Nothing,
+                FilePaths = Array.Empty<string>()
+            };
+            var destination = new Destination
+            {
+                Directory = Path.Combine(_destWorkDir, "%SourceRelativeDirectory%"),
+                Action = DestinationAction.Error
+            };
+            _options.ThrowErrorOnFailure = false;
+
+            var result = await SFTP.DownloadFiles(new Input { Source = source, Destination = destination, Info = _info }, _connection, _options, CancellationToken.None);
+
+            Assert.IsFalse(result.Success);
+            StringAssert.Contains("Directory '/upload/missing' doesn't exists.", result.UserResultMessage);
+        }
+
+        [Test]
+        public async Task DownloadFiles_TestWithFilePathsPreservesDollarSequencesInDirectoryNames()
+        {
+            Lib.Helpers.UploadTestFilesMultiDir(new Dictionary<string, List<string>>
+            {
+                { "/upload/$&/", new List<string> { "file.txt" } }
+            });
+
+            var source = new Source
+            {
+                Directory = "/upload/",
+                Action = SourceAction.Error,
+                Operation = SourceOperation.Nothing,
+                FilePaths = new[] { "/upload/$&/file.txt" }
+            };
+            var destination = new Destination
+            {
+                Directory = Path.Combine(_destWorkDir, "%SourceRelativeDirectory%"),
+                Action = DestinationAction.Error
+            };
+
+            var result = await SFTP.DownloadFiles(new Input { Source = source, Destination = destination, Info = _info }, _connection, _options, CancellationToken.None);
+
+            Assert.IsTrue(result.Success);
+            CollectionAssert.AreEqual(
+                new[] { Path.Combine(_destWorkDir, "$&", "file.txt") },
+                result.TransferredDestinationFilePaths);
+        }
+
+        [Test]
+        public async Task DownloadFiles_TestWithFilePathsPreservesDirectoryWithoutSourceDirectory()
+        {
+            Lib.Helpers.UploadTestFilesMultiDir(new Dictionary<string, List<string>>
+            {
+                { "/upload/", new List<string> { "root.txt" } },
+                { "/upload/sub1/", new List<string> { "file1.txt" } }
+            });
+
+            var source = new Source
+            {
+                Action = SourceAction.Error,
+                Operation = SourceOperation.Nothing,
+                FilePaths = new[] { "/upload/root.txt", "/upload/sub1/file1.txt" }
+            };
+            var destination = new Destination
+            {
+                Directory = Path.Combine(_destWorkDir, "%SourceRelativeDirectory%"),
+                Action = DestinationAction.Error
+            };
+
+            var result = await SFTP.DownloadFiles(new Input { Source = source, Destination = destination, Info = _info }, _connection, _options, CancellationToken.None);
+
+            Assert.IsTrue(result.Success);
+            CollectionAssert.AreEquivalent(new[]
+            {
+                Path.Combine(_destWorkDir, "upload", "root.txt"),
+                Path.Combine(_destWorkDir, "upload", "sub1", "file1.txt")
+            }, result.TransferredDestinationFilePaths);
         }
 
         [Test]
