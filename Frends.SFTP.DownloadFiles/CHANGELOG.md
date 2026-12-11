@@ -4,13 +4,8 @@
 
 ### Important
 
-- Version 5.0.0 has been unlisted from the feed. It changed the Task parameters
-  but did not include migration data. Use 5.1.0 instead.
-- Updating from 4.x to 5.1.0 currently requires manual parameter changes. See
-  "Breaking changes" under 5.0.0 for each change (old name → new name).
-- This package includes migration data (`migration.json`). Once automatic migration is implemented, Frends will use
-  this data to update Task parameters when you update the Task. Until then, you must update the parameters manually; the
-  migration data is not used.
+- This package adds migration file (migration.json) for automatic migration. At the time of writing, this Frends feature
+  is not available and will be added in a future Frends release.
 
 ### Changed
 
