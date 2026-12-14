@@ -63,6 +63,11 @@
           },
           {
             "Type": "Copy",
+            "Source": "Destination.FileNameEncodingInString",
+            "Target": "Input.Destination.FileNameEncodingInString"
+          },
+          {
+            "Type": "Copy",
             "Source": "Destination.EnableBomForFileName",
             "Target": "Input.Destination.EnableBomForFileName"
           },

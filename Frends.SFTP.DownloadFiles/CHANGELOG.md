@@ -9,7 +9,6 @@
 
 ### Changed
 
-- Added `migration.json` file
 - `%SourceRelativeDirectory%` now preserves source folders when downloading files specified with
   `FilePaths`. Previously, this feature was available only for recursive downloads using `Input.Source.Directory`;
   explicitly selected files were written directly into the destination root. Remove `%SourceRelativeDirectory%` from
