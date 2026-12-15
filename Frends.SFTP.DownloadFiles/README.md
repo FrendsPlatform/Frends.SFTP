@@ -23,15 +23,11 @@ You can install the task via FRENDS UI Task View or you can find the NuGet packa
 
 ### Run tests
 
-cd Frends.SFTP.DownloadFiles.Tests
-
-Run the Docker compose from Frends.SFTP.DownloadFiles.Tests directory using
-
-`docker-compose up -d`
-
-`dotnet test`
+With Docker running, run `dotnet test` from the Frends.SFTP.DownloadFiles directory.
+The tests load USER, PASS and PASSPHRASE from `Frends.SFTP.DownloadFiles.Tests/.env`
+and use Testcontainers to build, start and remove an SFTP server automatically.
+PASSPHRASE must match the test private key in `Volumes/ssh_host_rsa_key`.
 
 ### Create a NuGet package
 
 `dotnet pack --configuration Release`
-

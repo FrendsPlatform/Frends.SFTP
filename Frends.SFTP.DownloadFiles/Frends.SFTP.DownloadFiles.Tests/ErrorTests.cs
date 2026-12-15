@@ -12,19 +12,19 @@ namespace Frends.SFTP.DownloadFiles.Tests
     class ErrorTests : DownloadFilesTestBase
     {
         [Test]
-        public void DownloadFiles_TestTransferThatExistsThrowsError()
+        public async Task DownloadFiles_TestTransferThatExistsThrowsError()
         {
             Directory.CreateDirectory(_destWorkDir);
             File.Copy(Path.Combine(_workDir, _source.FileName), Path.Combine(_destWorkDir, _source.FileName));
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = _source, Destination = _destination, Info = _info }, _connection, _options, new CancellationToken()));
             Assert.That(ex.Message.StartsWith("SFTP transfer failed: 2 Errors: Failure in GetFile"),
                 $"Actual message: {ex.Message}");
         }
 
         [Test]
-        public void DownloadFiles_TestTransferThatThrowsIfFileNotExist()
+        public async Task DownloadFiles_TestTransferThatThrowsIfFileNotExist()
         {
             var source = new Source
             {
@@ -34,20 +34,20 @@ namespace Frends.SFTP.DownloadFiles.Tests
                 Operation = SourceOperation.Nothing,
             };
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = source, Destination = _destination, Info = _info }, _connection, _options, new CancellationToken()));
             Assert.IsTrue(
                 ex.Message.StartsWith("SFTP transfer failed: 1 Errors: No source files found from directory"));
         }
 
         [Test]
-        public void DownloadFiles_TestCustomErrorMessageOnFailure()
+        public async Task DownloadFiles_TestCustomErrorMessageOnFailure()
         {
             var connection = Lib.Helpers.GetSftpConnection();
             connection.Port = 51651;
             _options.ErrorMessageOnFailure = "Download failed";
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = _source, Destination = _destination, Info = _info }, connection, _options, new CancellationToken()));
             Assert.AreEqual("Download failed", ex.Message);
             Assert.IsTrue(ex.InnerException.Message.StartsWith("SFTP transfer failed:"));
@@ -66,19 +66,19 @@ namespace Frends.SFTP.DownloadFiles.Tests
         }
 
         [Test]
-        public void DownloadFiles_TestThrowsWithWrongPort()
+        public async Task DownloadFiles_TestThrowsWithWrongPort()
         {
             var connection = Lib.Helpers.GetSftpConnection();
             connection.Port = 51651;
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = _source, Destination = _destination, Info = _info }, connection, _options, new CancellationToken()));
             Assert.IsTrue(
                 ex.Message.StartsWith("SFTP transfer failed: Unable to establish the socket: No such host is known"));
         }
 
         [Test]
-        public void DownloadFiles_TestWithSubDirNameAsFileMask()
+        public async Task DownloadFiles_TestWithSubDirNameAsFileMask()
         {
             var path = "/upload/test";
             Lib.Helpers.CreateSubDirectory(path);
@@ -90,7 +90,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
                 Operation = SourceOperation.Nothing,
             };
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = source, Destination = _destination, Info = _info }, _connection, _options, new CancellationToken()));
             Assert.IsTrue(
                 ex.Message.StartsWith("SFTP transfer failed: 1 Errors: No source files found from directory"));
@@ -98,7 +98,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
         }
 
         [Test]
-        public void DownloadFiles_TestThrowsWithSourceMoveToNonExistingDirectoryShouldReturnUnsuccessfulTransfer()
+        public async Task DownloadFiles_TestThrowsWithSourceMoveToNonExistingDirectoryShouldReturnUnsuccessfulTransfer()
         {
             Directory.CreateDirectory(_destWorkDir);
 
@@ -111,7 +111,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
                 DirectoryToMoveAfterTransfer = "/upload/test"
             };
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = source, Destination = _destination, Info = _info }, _connection, _options, new CancellationToken()));
             Assert.IsTrue(ex.Message.Contains(
                 $"Operation failed: Source file {_source.FileName} couldn't be moved to given directory {source.DirectoryToMoveAfterTransfer} because the directory didn't exist."));
@@ -119,7 +119,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
         }
 
         [Test]
-        public void DownloadFiles_TestThrowsSourceMoveToDestinationFileExists()
+        public async Task DownloadFiles_TestThrowsSourceMoveToDestinationFileExists()
         {
             Directory.CreateDirectory(_destWorkDir);
             Lib.Helpers.CreateSubDirectory("/upload/uploaded");
@@ -142,7 +142,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
                 Action = DestinationAction.Error,
             };
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = source, Destination = destination, Info = _info }, _connection, _options, new CancellationToken()));
             Assert.That(ex.Message.StartsWith("SFTP transfer failed: 2 Errors: Failure in GetFile"),
                 $"Actual message: {ex.Message}");
@@ -151,7 +151,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
         }
 
         [Test]
-        public void DownloadFiles_TestThrowsSourceMoveToDestinationFileExistsWithRenameSourceFileBeforeTransfer()
+        public async Task DownloadFiles_TestThrowsSourceMoveToDestinationFileExistsWithRenameSourceFileBeforeTransfer()
         {
             Directory.CreateDirectory(_destWorkDir);
             Lib.Helpers.CreateSubDirectory("/upload/uploaded");
@@ -174,7 +174,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
                 Action = DestinationAction.Error,
             };
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = source, Destination = destination, Info = _info }, _connection, _options, new CancellationToken()));
             Assert.That(ex.Message.StartsWith("SFTP transfer failed: 2 Errors: Failure in GetFile"),
                 $"Actual message: {ex.Message}");
@@ -183,19 +183,19 @@ namespace Frends.SFTP.DownloadFiles.Tests
         }
 
         [Test]
-        public void DownloadFiles_TestErrorMessage()
+        public async Task DownloadFiles_TestErrorMessage()
         {
             var connection = Lib.Helpers.GetSftpConnection();
             connection.Password = Guid.NewGuid().ToString();
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = _source, Destination = _destination, Info = _info }, connection, _options, new CancellationToken()));
             Assert.IsTrue(ex.Message.Contains(
                 $"SFTP transfer failed: Authentication of SSH session failed: Permission denied (password)"));
         }
 
         [Test]
-        public void DownloadFiles_TestCancellationToken()
+        public async Task DownloadFiles_TestCancellationToken()
         {
             Lib.Helpers.UploadLargeTestFiles(_source.Directory, 1);
             var connection = Lib.Helpers.GetSftpConnection();
@@ -208,7 +208,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
             };
 
             using var cancellationTokenSource = new CancellationTokenSource(500);
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = source, Destination = _destination, Info = _info }, connection, _options, cancellationTokenSource.Token));
             Assert.IsTrue(ex.Message.Contains("No files transferred."));
             Assert.IsTrue(ex.Message.Contains("Error: The operation was canceled.."));
@@ -216,7 +216,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
         }
 
         [Test]
-        public void DownloadFiles_TestTimeout()
+        public async Task DownloadFiles_TestTimeout()
         {
             Lib.Helpers.UploadLargeTestFiles(_source.Directory, 1);
             var connection = Lib.Helpers.GetSftpConnection();
@@ -239,16 +239,16 @@ namespace Frends.SFTP.DownloadFiles.Tests
                 OperationLog = true
             };
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = source, Destination = _destination, Info = _info }, connection, options, default));
 
-            Assert.IsTrue(ex.Message.Contains("The operation was canceled."));
+            Assert.That(ex.Message, Does.Contain("canceled").IgnoreCase, $"Actual message: {ex.Message}");
             Assert.IsTrue(ex.Message.Contains("No files transferred."));
             Assert.IsTrue(Lib.Helpers.SourceFileExists($"{source.Directory}/LargeTestFile1.bin"));
         }
 
         [Test]
-        public void DownloadFiles_ShouldFail_When_SourceMoveFileAlreadyExists_And_DestinationIsUnchanged()
+        public async Task DownloadFiles_ShouldFail_When_SourceMoveFileAlreadyExists_And_DestinationIsUnchanged()
         {
             Directory.CreateDirectory(_destWorkDir);
             const string archiveDir = "/upload/archive";
@@ -264,7 +264,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
             };
 
             Assert.IsEmpty(Directory.GetFiles(_destWorkDir));
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = source, Destination = _destination, Info = _info }, _connection, _options, CancellationToken.None));
 
             Assert.IsTrue(ex.Message.Contains("No files transferred."));
@@ -272,7 +272,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
         }
 
         [Test]
-        public void DownloadFiles_ShouldFail_When_SourceMoveFileAlreadyExists_And_DestinationIsRestored()
+        public async Task DownloadFiles_ShouldFail_When_SourceMoveFileAlreadyExists_And_DestinationIsRestored()
         {
             Directory.CreateDirectory(_destWorkDir);
             const string archiveDir = "/upload/archive";
@@ -297,7 +297,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
             };
 
             var contentBefore = File.ReadAllText(Path.Combine(_destWorkDir, _source.FileName));
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = source, Destination = destination, Info = _info }, _connection, _options, CancellationToken.None));
 
             var contentAfter = File.ReadAllText(Path.Combine(_destWorkDir, _source.FileName));

@@ -46,6 +46,7 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
         [SetUp]
         public virtual void Setup()
         {
+            Helpers.ClearUploadDirectory();
             Helpers.UploadTestFiles(_source.Directory, 3);
             _options = new Options
             {

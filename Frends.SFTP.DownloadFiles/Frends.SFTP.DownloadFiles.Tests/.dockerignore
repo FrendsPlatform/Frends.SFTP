@@ -1,0 +1,5 @@
+*
+!Dockerfile
+!Volumes/
+!Volumes/sshd_config
+!Volumes/ssh_host_rsa_key.pub

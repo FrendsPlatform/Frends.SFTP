@@ -33,15 +33,16 @@ internal class FileTransporter
         Result = new List<SingleFileTransferResult>();
         filePaths = ConvertObjectToStringArray(context.Source.FilePaths);
 
-        if (filePaths == null || !filePaths.Any())
+        DestinationDirectoryWithMacrosExtended =
+            renamingPolicy.ExpandDirectoryForMacros(context.Destination.Directory);
+
+        if (filePaths == null || filePaths.Length == 0 ||
+            renamingPolicy.ContainsSourceRelativeDirectoryMacro(DestinationDirectoryWithMacrosExtended))
         {
             SourceDirectoryWithMacrosExtended = string.IsNullOrEmpty(context.Source.Directory)
                 ? "/"
                 : renamingPolicy.ExpandDirectoryForMacros(context.Source.Directory);
         }
-
-        DestinationDirectoryWithMacrosExtended =
-            renamingPolicy.ExpandDirectoryForMacros(context.Destination.Directory);
     }
 
     private List<SingleFileTransferResult> Result { get; set; }
@@ -660,14 +661,30 @@ internal class FileTransporter
 
         if (filePaths != null)
         {
+            var preserveSourceDirectory = renamingPolicy.ContainsSourceRelativeDirectoryMacro(DestinationDirectoryWithMacrosExtended);
+            if (preserveSourceDirectory && !client.Exists(SourceDirectoryWithMacrosExtended))
+                return new Tuple<List<FileItem>, bool>(fileItems, false);
+
+            var rootDirectory = preserveSourceDirectory
+                ? client.Get(SourceDirectoryWithMacrosExtended).FullName
+                : SourceDirectoryWithMacrosExtended;
+
             foreach (var file in filePaths.ToList())
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
                 if (!client.Exists(file))
+                {
                     logger.NotifyError(batchContext, $"File does not exist: '{file}'", new SftpPathNotFoundException());
+                }
                 else
-                    fileItems.Add(new FileItem(client.Get(file)));
+                {
+                    var sourceFile = client.Get(file);
+                    var relativeDirectory = preserveSourceDirectory
+                        ? GetRelativePath(rootDirectory, sourceFile.FullName[..(sourceFile.FullName.LastIndexOf('/') + 1)])
+                        : string.Empty;
+                    fileItems.Add(new FileItem(sourceFile, relativeDirectory));
+                }
             }
 
             if (fileItems.Any()) return new Tuple<List<FileItem>, bool>(fileItems, true);

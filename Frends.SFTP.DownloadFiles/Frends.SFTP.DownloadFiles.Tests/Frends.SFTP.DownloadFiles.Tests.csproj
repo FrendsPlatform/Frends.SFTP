@@ -1,24 +1,27 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-	<LangVersion>latest</LangVersion>
-    <IsPackable>false</IsPackable>
-  </PropertyGroup>
+    <PropertyGroup>
+        <TargetFrameworks>net8.0; net10.0</TargetFrameworks>
+        <LangVersion>latest</LangVersion>
+        <IsPackable>false</IsPackable>
+        <TestTfmsInParallel>false</TestTfmsInParallel>
+    </PropertyGroup>
 
-  <ItemGroup>
-	<PackageReference Include="MSTest.TestFramework" Version="2.2.8" />
-    <PackageReference Include="nunit" Version="3.12.0" />
-    <PackageReference Include="NUnit3TestAdapter" Version="3.17.0" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.6.1" />
-	<PackageReference Include="coverlet.collector" Version="3.1.0">
-		<PrivateAssets>all</PrivateAssets>
-		<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-	</PackageReference>
-  </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+        <PackageReference Include="nunit" Version="5.0.0" />
+        <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+        <PackageReference Include="dotenv.net" Version="4.2.0" />
+        <PackageReference Include="Testcontainers" Version="4.17.0" />
+	<PackageReference Include="coverlet.collector" Version="10.1.1">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Frends.SFTP.DownloadFiles\Frends.SFTP.DownloadFiles.csproj" />
-  </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\Frends.SFTP.DownloadFiles\Frends.SFTP.DownloadFiles.csproj"/>
+    </ItemGroup>
 
 </Project>

@@ -7,7 +7,7 @@ namespace Frends.SFTP.DownloadFiles.Helpers;
 /// <summary>
 /// Helper methods for file modifications
 /// </summary>
-internal static class Util
+internal static partial class Util
 {
     internal static string CreateUniqueFileName(string fileExtension)
     {
@@ -74,7 +74,7 @@ internal static class Util
             return false;
         }
 
-        return Regex.IsMatch(input, "^[0-9a-fA-F]{32}$");
+        return Md5Regex().IsMatch(input);
     }
 
     internal static bool IsSha256(string input)
@@ -84,7 +84,7 @@ internal static class Util
             return false;
         }
 
-        if (Regex.IsMatch(input, "^[0-9a-fA-F]{64}$"))
+        if (Sha256Regex().IsMatch(input))
             return true;
 
         try
@@ -112,6 +112,12 @@ internal static class Util
             _ => throw new ArgumentOutOfRangeException($"Unknown Encoding type: '{encoding}'."),
         };
     }
+
+    [GeneratedRegex("^[0-9a-fA-F]{32}$")]
+    private static partial Regex Md5Regex();
+
+    [GeneratedRegex("^[0-9a-fA-F]{64}$")]
+    private static partial Regex Sha256Regex();
 
     private static Encoding GetOtherEncoding(string encodingString)
     {

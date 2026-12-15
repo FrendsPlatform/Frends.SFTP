@@ -36,14 +36,14 @@ namespace Frends.SFTP.DownloadFiles.Tests
         }
 
         [Test]
-        public void DownloadFiles_TestTransferThatThrowsWithIncorrectCredentials()
+        public async Task DownloadFiles_TestTransferThatThrowsWithIncorrectCredentials()
         {
             var connection = Lib.Helpers.GetSftpConnection();
             connection.ConnectionTimeout = 10;
             connection.UserName = invalidPwd;
             connection.Password = invalidPwd;
 
-            var result = Assert.ThrowsAsync<Exception>(async () => await SFTP.DownloadFiles(new Input { Source = _source, Destination = _destination, Info = _info }, connection, _options, new CancellationToken()));
+            var result = await Assert.ThrowsAsync<Exception>(async () => await SFTP.DownloadFiles(new Input { Source = _source, Destination = _destination, Info = _info }, connection, _options, new CancellationToken()));
             Assert.IsTrue(result.Message.StartsWith("SFTP transfer failed: Authentication of SSH session failed: Permission denied (password)"));
         }
 

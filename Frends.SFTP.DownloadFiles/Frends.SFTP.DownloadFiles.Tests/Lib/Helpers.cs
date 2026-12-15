@@ -16,45 +16,21 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
         /// <summary>
         /// Test credentials for docker server.
         /// </summary>
-        internal readonly static string _dockerAddress = "localhost";
-        internal static string _dockerUser;
-        internal static string _dockerPwd;
-        internal static string _dockerPass;
+        internal static string _dockerAddress => SetupContainer.Host;
+        internal static int _dockerPort => SetupContainer.Port;
+        internal static string _dockerUser => SetupContainer.UserName;
+        internal static string _dockerPwd => SetupContainer.Password;
+        internal static string _dockerPass => SetupContainer.Passphrase;
         internal readonly static string _baseDir = "./upload/";
         internal readonly static string _workDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../../TestData/");
 
-        private static void GetCredentialsFromEnvFile()
-        {
-            var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../../.env");
-            if (!File.Exists(path))
-                return;
-
-            foreach (var parts in File.ReadAllLines(path).Where(e => e.Split('=').Length == 2).Select(e => e.Split('=')))
-            {
-                switch (parts[0])
-                {
-                    case "USER":
-                        _dockerUser = parts[1];
-                        break;
-                    case "PASS":
-                        _dockerPwd = parts[1];
-                        break;
-                    case "PASSPHRASE":
-                        _dockerPass = parts[1];
-                        break;
-                }
-            }
-        }
-
         internal static Connection GetSftpConnection()
         {
-            GetCredentialsFromEnvFile();
-
             var connection = new Connection
             {
                 ConnectionTimeout = 60,
                 Address = _dockerAddress,
-                Port = 2222,
+                Port = _dockerPort,
                 UserName = _dockerUser,
                 Authentication = AuthenticationType.UsernamePassword,
                 Password = _dockerPwd,
@@ -64,6 +40,17 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
             };
 
             return connection;
+        }
+
+        internal static void ClearUploadDirectory()
+        {
+            using (var client = new SftpClient(_dockerAddress, _dockerPort, _dockerUser, _dockerPwd))
+            {
+                client.Connect();
+                if (client.Exists(_baseDir))
+                    DeleteDirectory(client, _baseDir);
+                client.Disconnect();
+            }
         }
 
         internal static void DeleteDirectory(SftpClient client, string dir)
@@ -85,7 +72,7 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
             var filePaths = new List<string>();
 
             var files = (filenames == null) ? CreateDummyFiles(count) : CreateDummyFiles(0, filenames);
-            using (var client = new SftpClient(_dockerAddress, 2222, _dockerUser, _dockerPwd))
+            using (var client = new SftpClient(_dockerAddress, _dockerPort, _dockerUser, _dockerPwd))
             {
                 client.Connect();
                 if (client.Exists(destination))
@@ -114,7 +101,7 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
             var filePaths = new List<string>();
 
             var files = CreateLargeDummyFiles(count);
-            using (var client = new SftpClient(_dockerAddress, 2222, _dockerUser, _dockerPwd))
+            using (var client = new SftpClient(_dockerAddress, _dockerPort, _dockerUser, _dockerPwd))
             {
                 client.Connect();
                 if (client.Exists(destination))
@@ -222,7 +209,7 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
         internal static bool SourceFileExists(string path)
         {
             bool exists;
-            using (var client = new SftpClient(_dockerAddress, 2222, _dockerUser, _dockerPwd))
+            using (var client = new SftpClient(_dockerAddress, _dockerPort, _dockerUser, _dockerPwd))
             {
                 client.Connect();
                 exists = client.Exists(path);
@@ -233,7 +220,7 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
 
         internal static void CreateSubDirectory(string path)
         {
-            using (var client = new SftpClient(_dockerAddress, 2222, _dockerUser, _dockerPwd))
+            using (var client = new SftpClient(_dockerAddress, _dockerPort, _dockerUser, _dockerPwd))
             {
                 client.Connect();
                 if (!client.Exists(path))
@@ -244,7 +231,7 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
 
         internal static void DeleteSubDirectory(string path)
         {
-            using (var client = new SftpClient(_dockerAddress, 2222, _dockerUser, _dockerPwd))
+            using (var client = new SftpClient(_dockerAddress, _dockerPort, _dockerUser, _dockerPwd))
             {
                 client.Connect();
                 client.DeleteDirectory(path);
@@ -254,7 +241,7 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
 
         internal static void SetTestFileLastModified(string path, DateTime date)
         {
-            using (var client = new SftpClient(_dockerAddress, 2222, _dockerUser, _dockerPwd))
+            using (var client = new SftpClient(_dockerAddress, _dockerPort, _dockerUser, _dockerPwd))
             {
                 client.Connect();
                 var attributes = client.GetAttributes(path);
@@ -267,24 +254,22 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
         internal static Tuple<string, string, byte[]> GetServerFingerPrintsAndHostKey()
         {
             Tuple<string, string, byte[]> result = null;
-            using (var client = new SftpClient(_dockerAddress, 2222, _dockerUser, _dockerPwd))
+            using var client = new SftpClient(_dockerAddress, _dockerPort, _dockerUser, _dockerPwd);
+            client.ConnectionInfo.HostKeyAlgorithms.Clear();
+            client.ConnectionInfo.HostKeyAlgorithms.Add("ssh-rsa", (data) =>
             {
-                client.ConnectionInfo.HostKeyAlgorithms.Clear();
-                client.ConnectionInfo.HostKeyAlgorithms.Add("ssh-rsa", (data) =>
-                {
-                    var sshKeyData = new SshKeyData(data);
-                    return new KeyHostAlgorithm("ssh-rsa", new RsaKey(sshKeyData));
-                });
+                var sshKeyData = new SshKeyData(data);
+                return new KeyHostAlgorithm("ssh-rsa", new RsaKey(sshKeyData));
+            });
 
-                client.HostKeyReceived += delegate (object sender, HostKeyEventArgs e)
-                {
-                    result = new Tuple<string, string, byte[]>(e.FingerPrintMD5, e.FingerPrintSHA256, e.HostKey);
-                    e.CanTrust = true;
-                };
+            client.HostKeyReceived += delegate (object sender, HostKeyEventArgs e)
+            {
+                result = new Tuple<string, string, byte[]>(e.FingerPrintMD5, e.FingerPrintSHA256, e.HostKey);
+                e.CanTrust = true;
+            };
 
-                client.Connect();
-                client.Disconnect();
-            }
+            client.Connect();
+            client.Disconnect();
             return result;
         }
 
@@ -308,8 +293,7 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
 
         internal static void RenameFileOnSftpServer(string directory, string oldName, string newName)
         {
-            GetCredentialsFromEnvFile();
-            using (var client = new SftpClient(_dockerAddress, 2222, _dockerUser, _dockerPwd))
+            using (var client = new SftpClient(_dockerAddress, _dockerPort, _dockerUser, _dockerPwd))
             {
                 client.Connect();
                 var oldPath = directory + "/" + oldName;
@@ -321,7 +305,7 @@ namespace Frends.SFTP.DownloadFiles.Tests.Lib
 
         internal static void UploadTestFilesMultiDir(Dictionary<string, List<string>> dirToFiles)
         {
-            using (var client = new SftpClient(_dockerAddress, 2222, _dockerUser, _dockerPwd))
+            using (var client = new SftpClient(_dockerAddress, _dockerPort, _dockerUser, _dockerPwd))
             {
                 client.Connect();
 

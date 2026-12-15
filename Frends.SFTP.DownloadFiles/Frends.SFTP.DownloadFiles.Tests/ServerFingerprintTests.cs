@@ -112,49 +112,49 @@ namespace Frends.SFTP.DownloadFiles.Tests
         }
 
         [Test]
-        public void DownloadFiles_TestThrowsTransferWithInvalidExpectedServerFingerprintAsMD5()
+        public async Task DownloadFiles_TestThrowsTransferWithInvalidExpectedServerFingerprintAsMD5()
         {
             var connection = Lib.Helpers.GetSftpConnection();
             connection.ServerFingerPrint = "73:58:DF:2D:CD:12:35:AB:7D:00:41:F0:1E:62:15:E0";
             connection.HostKeyAlgorithm = HostKeyAlgorithms.RSA;
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = _source, Destination = _destination, Info = _info }, connection, _options, new CancellationToken()));
             Assert.IsTrue(ex.Message.Contains("Error when checking the server fingerprint"), ex.Message);
         }
 
         [Test]
-        public void DownloadFiles_TestThrowsTransferWithInvalidExpectedServerFingerprintAsHexSha256()
+        public async Task DownloadFiles_TestThrowsTransferWithInvalidExpectedServerFingerprintAsHexSha256()
         {
             var connection = Lib.Helpers.GetSftpConnection();
             connection.ServerFingerPrint = "c4b56fba6167c11f62e26b192c839d394e5c8d278b614b81345d037d178442f2";
             connection.HostKeyAlgorithm = HostKeyAlgorithms.RSA;
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = _source, Destination = _destination, Info = _info }, connection, _options, new CancellationToken()));
             Assert.IsTrue(ex.Message.Contains("Error when checking the server fingerprint"), ex.Message);
         }
 
         [Test]
-        public void DownloadFiles_TestThrowsTransferWithInvalidExpectedServerFingerprintAsSha256()
+        public async Task DownloadFiles_TestThrowsTransferWithInvalidExpectedServerFingerprintAsSha256()
         {
             var connection = Lib.Helpers.GetSftpConnection();
             connection.ServerFingerPrint = "nuDEsWN4tfEQ684+x+7RySiCwj+GXmX2CfBaBHeSqO8=";
             connection.HostKeyAlgorithm = HostKeyAlgorithms.RSA;
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = _source, Destination = _destination, Info = _info }, connection, _options, new CancellationToken()));
             Assert.IsTrue(ex.Message.Contains("Error when checking the server fingerprint"), ex.Message);
         }
 
         [Test]
-        public void DownloadFiles_TestThrowsTransferWithInvalidExpectedServerFingerprint()
+        public async Task DownloadFiles_TestThrowsTransferWithInvalidExpectedServerFingerprint()
         {
             var connection = Lib.Helpers.GetSftpConnection();
             connection.ServerFingerPrint = "nuDEsWN4tfEQ684x7RySiCwjGXmX2CfBaBHeSqO8vfiurenvire56";
             connection.HostKeyAlgorithm = HostKeyAlgorithms.RSA;
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = _source, Destination = _destination, Info = _info }, connection, _options, new CancellationToken()));
             Assert.IsTrue(ex.Message.Contains("Error when checking the server fingerprint"), ex.Message);
             Assert.IsTrue(ex.Message.Contains("Expected server fingerprint was given in unsupported format."),
@@ -162,7 +162,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
         }
 
         [Test]
-        public void DownloadFiles_TestShouldThrowWithoutPromptAndResponse()
+        public async Task DownloadFiles_TestShouldThrowWithoutPromptAndResponse()
         {
             var connection = Lib.Helpers.GetSftpConnection();
             connection.Authentication = AuthenticationType.UsernamePrivateKeyFile;
@@ -174,7 +174,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
             connection.HostKeyAlgorithm = HostKeyAlgorithms.RSA;
             connection.ServerFingerPrint = _Sha256Hash.Replace("=", "");
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = _source, Destination = _destination, Info = _info }, connection, _options, new CancellationToken()));
             Assert.IsTrue(ex.Message.StartsWith(
                 "SFTP transfer failed: Failure in Keyboard-interactive authentication: No response given for server prompt request --> Password"));
@@ -193,7 +193,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
                 EnableBomForFileName = true
             };
 
-            ex = Assert.ThrowsAsync<Exception>(async () =>
+            ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = _source, Destination = destination, Info = _info }, connection, _options, new CancellationToken()));
             Assert.IsTrue(ex.Message.StartsWith(
                 "SFTP transfer failed: Failure in Keyboard-interactive authentication: No response given for server prompt request --> Password"));
