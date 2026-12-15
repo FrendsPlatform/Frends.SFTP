@@ -44,11 +44,17 @@ internal class SingleFileTransfer
             }
         }
 
-        DestinationFileWithMacrosExpanded = Path.Combine(
-            finalDestinationDirectory,
-            renamingPolicy.CreateRemoteFileName(
-                file.Name,
-                context.Destination.FileName));
+        var destinationFileName = renamingPolicy.CreateRemoteFileName(
+            file.Name,
+            context.Destination.FileName);
+        if (context.Options.ReplaceInvalidCharsInDownloadFileName)
+        {
+            destinationFileName = ReplaceWindowsInvalidFileNameCharacters(
+                destinationFileName,
+                context.Options.InvalidCharReplacement);
+        }
+
+        DestinationFileWithMacrosExpanded = Path.Combine(finalDestinationDirectory, destinationFileName);
 
         WorkFileInfo = new WorkFileInfo(file.Name, Path.GetFileName(DestinationFileWithMacrosExpanded), BatchContext.TempWorkDir, Guid.NewGuid().ToString() + ".tmp");
 
@@ -169,6 +175,26 @@ internal class SingleFileTransfer
     private static bool FileDefinedAndExists(string path)
     {
         return !string.IsNullOrEmpty(path) && File.Exists(path);
+    }
+
+    private static string ReplaceWindowsInvalidFileNameCharacters(string fileName, string replacement)
+    {
+        ArgumentNullException.ThrowIfNull(replacement);
+
+        // Windows does not allow control characters U+0000 through U+001F in file names.
+        const char lastInvalidControlCharacter = '\u001F';
+        const string invalidCharacters = "<>:\"/\\|?*";
+        if (replacement.Any(character => character <= lastInvalidControlCharacter || invalidCharacters.Contains(character)))
+            throw new ArgumentException("Replacement text cannot contain characters that are invalid in Windows file names.", nameof(replacement));
+
+        foreach (var character in fileName.Where(character => character <= lastInvalidControlCharacter || invalidCharacters.Contains(character)).Distinct())
+        {
+            fileName = fileName.Replace(character.ToString(), replacement);
+        }
+
+        fileName = fileName.TrimEnd(' ', '.');
+
+        return string.IsNullOrWhiteSpace(fileName) ? "unnamed" : fileName;
     }
 
     private async Task GetSourceFile(CancellationToken cancellationToken)
