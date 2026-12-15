@@ -1,10 +1,20 @@
 # Changelog
 
-## [5.0.0] - 2026-11-09
+## [5.1.0] - 2026-12-15
+
+### Important
+
+- This package adds migration file (migration.json) for automatic migration. At the time of writing, this Frends feature is not available and will be added in a future Frends release.
+
+## [5.0.0] - 2026-11-09 (UNLISTED, use 5.1.0)
+
+> This version has been unlisted from the official NuGet feed and is no longer available for new installations or upgrades.
+> Please use 5.1.0 instead. Existing 5.0.0 installations can remain as they are.
 
 ### Changed
 
 - **[Breaking Change]** Grouped source, destination, and transfer metadata under the `Input` parameter and replaced `ThrowErrorOnFail` with `ThrowErrorOnFailure`
+- **[Breaking Change]** Renamed the NIST elliptic-curve host key algorithm options to PascalCase.
 - Upgraded the task to .NET 8 and the SFTP client library to address known security advisories.
 
 ### Added

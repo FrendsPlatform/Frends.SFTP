@@ -1,6 +1,15 @@
 # Changelog
 
-## [3.0.0] - 2026-11-09
+## [3.1.0] - 2026-12-15
+
+### Important
+
+- This package adds migration file (migration.json) for automatic migration. At the time of writing, this Frends feature is not available and will be added in a future Frends release.
+
+## [3.0.0] - 2026-11-09 (UNLISTED, use 3.1.0)
+
+> This version has been unlisted from the official NuGet feed and is no longer available for new installations or upgrades.
+> Please use 3.1.0 instead. Existing 3.0.0 installations can remain as they are.
 
 ### Changed
 - **[Breaking Change]** The task uses PascalCase host key algorithm names.

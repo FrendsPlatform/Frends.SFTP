@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
@@ -7,7 +7,7 @@
         <AssemblyName>Frends.SFTP.RenameFile</AssemblyName>
         <RootNamespace>Frends.SFTP.RenameFile</RootNamespace>
 
-        <Version>4.0.0</Version>
+        <Version>4.1.0</Version>
         <Authors>Frends</Authors>
         <Copyright>Frends</Copyright>
         <Company>Frends</Company>
@@ -21,6 +21,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <Content Include="migration.json" PackagePath="/" Pack="true"/>
         <None Include="FrendsTaskMetadata.json" Pack="true" PackagePath="/">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
