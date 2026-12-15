@@ -189,9 +189,12 @@ internal class SingleFileTransfer
 
         var sftpAsynch = asynch as SftpDownloadAsyncResult;
 
-        while (sftpAsynch != null && !sftpAsynch.IsCompleted)
+        if (sftpAsynch != null && !sftpAsynch.IsCompleted)
         {
-            if (cancellationToken.IsCancellationRequested)
+            // Block until the download finishes or cancellation is requested, instead of busy-polling.
+            var signaled = WaitHandle.WaitAny([sftpAsynch.AsyncWaitHandle, cancellationToken.WaitHandle]);
+
+            if (signaled == 1 && !sftpAsynch.IsCompleted)
             {
                 sftpAsynch.IsDownloadCanceled = true;
                 logger.NotifyError(BatchContext, "Operation was cancelled from UI.", new OperationCanceledException());

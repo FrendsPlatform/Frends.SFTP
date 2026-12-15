@@ -1,6 +1,8 @@
 ﻿using NUnit.Framework;
 using System.IO;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Frends.SFTP.DownloadFiles.Definitions;
@@ -213,6 +215,43 @@ namespace Frends.SFTP.DownloadFiles.Tests
             Assert.IsTrue(ex.Message.Contains("No files transferred."));
             Assert.IsTrue(ex.Message.Contains("Error: The operation was canceled.."));
             Assert.IsTrue(Lib.Helpers.SourceFileExists($"{source.Directory}/{source.FileName}"));
+        }
+
+        [Test]
+        public async Task DownloadFiles_DownloadDoesNotBusyWaitOnCpu()
+        {
+            Lib.Helpers.UploadLargeTestFiles(_source.Directory, 1);
+            var source = new Source
+            {
+                Directory = _source.Directory,
+                FileName = "LargeTestFile1.bin",
+                Action = SourceAction.Error,
+                Operation = SourceOperation.Nothing,
+            };
+
+            var before = ThreadCpu();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+
+            var result = await SFTP.DownloadFiles(new Input { Source = source, Destination = _destination, Info = _info }, _connection, _options, CancellationToken.None);
+
+            sw.Stop();
+            var after = ThreadCpu();
+            var busiestThreadMs = after.Max(t => t.Value - before.GetValueOrDefault(t.Key));
+
+            Assert.IsTrue(result.Success);
+            TestContext.WriteLine($"Busiest thread CPU {busiestThreadMs} ms, wall {sw.Elapsed.TotalMilliseconds} ms");
+            Assert.Less(busiestThreadMs / sw.Elapsed.TotalMilliseconds, 0.6, "A single thread used most of a core during download, indicating a busy-wait loop.");
+        }
+
+        private static Dictionary<int, double> ThreadCpu()
+        {
+            var result = new Dictionary<int, double>();
+            foreach (System.Diagnostics.ProcessThread t in System.Diagnostics.Process.GetCurrentProcess().Threads)
+            {
+                try { result[t.Id] = t.TotalProcessorTime.TotalMilliseconds; }
+                catch (Exception) { }
+            }
+            return result;
         }
 
         [Test]

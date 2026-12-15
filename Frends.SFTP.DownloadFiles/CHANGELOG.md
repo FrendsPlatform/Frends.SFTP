@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.2.0] - 2026-12-15
+
+### Fixed
+
+- Improved CPU usage during downloads.
+
 ## [5.1.0] - 2026-12-08
 
 ### Important
