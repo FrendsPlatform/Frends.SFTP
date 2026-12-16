@@ -1,0 +1,23 @@
+[
+  {
+    "Task": "Frends.SFTP.WriteFile.SFTP.WriteFile",
+    "Migrations": [
+      {
+        "Version": "4.0.0",
+        "Description": "Rename the NIST elliptic-curve host key algorithm options to PascalCase.",
+        "Migration": [
+          {
+            "Type": "Map",
+            "Source": "Connection.HostKeyAlgorithm",
+            "Target": "Connection.HostKeyAlgorithm",
+            "Maps": {
+              "nistp256": "Nistp256",
+              "nistp384": "Nistp384",
+              "nistp521": "Nistp521"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]
