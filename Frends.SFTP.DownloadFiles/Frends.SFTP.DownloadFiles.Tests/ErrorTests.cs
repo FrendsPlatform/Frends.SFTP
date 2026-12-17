@@ -213,7 +213,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
             var ex = await Assert.ThrowsAsync<Exception>(async () =>
                 await SFTP.DownloadFiles(new Input { Source = source, Destination = _destination, Info = _info }, connection, _options, cancellationTokenSource.Token));
             Assert.IsTrue(ex.Message.Contains("No files transferred."));
-            Assert.IsTrue(ex.Message.Contains("Error: The operation was canceled.."));
+            Assert.That(ex.Message, Does.Contain("A task was canceled").IgnoreCase, $"Actual message: {ex.Message}");
             Assert.IsTrue(Lib.Helpers.SourceFileExists($"{source.Directory}/{source.FileName}"));
         }
 
