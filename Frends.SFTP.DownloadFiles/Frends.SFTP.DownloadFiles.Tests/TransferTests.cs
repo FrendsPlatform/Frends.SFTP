@@ -5,8 +5,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Text;
 using Frends.SFTP.DownloadFiles.Definitions;
 using Frends.SFTP.DownloadFiles.Tests.Lib;
+using Renci.SshNet;
 
 namespace Frends.SFTP.DownloadFiles.Tests
 {
@@ -218,6 +220,61 @@ namespace Frends.SFTP.DownloadFiles.Tests
             Assert.AreEqual(1, result.SuccessfulTransferCount);
 
             Assert.IsTrue(File.Exists(Path.Combine(destination.Directory, _source.FileName)));
+        }
+
+        [Test]
+        public async Task DownloadFiles_ReplacesWindowsInvalidCharactersInDestinationFileName()
+        {
+            const string sourceFileName = "sample:report.txt";
+            const string expectedFileName = "sample_report.txt";
+            const string fileContents = "test content";
+
+            using (var client = new SftpClient(_connection.Address, _connection.Port, _connection.UserName, _connection.Password))
+            {
+                client.Connect();
+                await client.ChangeDirectoryAsync(_source.Directory);
+                using (var content = new MemoryStream(Encoding.UTF8.GetBytes(fileContents)))
+                    client.UploadFile(content, sourceFileName, true);
+                client.Disconnect();
+            }
+
+            var source = new Source
+            {
+                Directory = _source.Directory,
+                FileName = sourceFileName,
+                Action = SourceAction.Error,
+                Operation = SourceOperation.Nothing
+            };
+            var destination = new Destination
+            {
+                Directory = _destWorkDir,
+                Action = DestinationAction.Error,
+                FileName = $"sub/{sourceFileName}"
+            };
+            Directory.CreateDirectory(Path.Combine(destination.Directory, "sub"));
+            var options = new Options
+            {
+                ThrowErrorOnFailure = true,
+                RenameSourceFileBeforeTransfer = true,
+                RenameDestinationFileDuringTransfer = true,
+                CreateDestinationDirectories = true,
+                OperationLog = true,
+                ReplaceInvalidCharsInDownloadFileName = true,
+                InvalidCharReplacement = "_"
+            };
+
+            var result = await SFTP.DownloadFiles(
+                new Input { Source = source, Destination = destination, Info = _info },
+                _connection,
+                options,
+                CancellationToken.None);
+
+            var expectedPath = Path.Combine(destination.Directory, "sub", expectedFileName);
+            Assert.IsTrue(result.Success);
+            Assert.AreEqual(1, result.SuccessfulTransferCount);
+            Assert.AreEqual(expectedPath, result.TransferredDestinationFilePaths.Single());
+            Assert.AreEqual(fileContents, await File.ReadAllTextAsync(expectedPath));
+            Assert.IsTrue(Lib.Helpers.SourceFileExists($"{_source.Directory}/{sourceFileName}"));
         }
 
         [Test]

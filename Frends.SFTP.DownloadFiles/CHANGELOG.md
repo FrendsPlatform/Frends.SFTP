@@ -1,5 +1,15 @@
 # Changelog
 
+## [5.2.0] - 2026-12-15
+
+### Added
+
+- Added an option `ReplaceInvalidCharsInDownloadFileName` and `InvalidCharReplacement` to replace characters that are invalid in Windows file names when saving downloaded files.
+
+### Fixed
+
+- Improved CPU usage during downloads.
+
 ## [5.1.0] - 2026-12-08
 
 ### Important

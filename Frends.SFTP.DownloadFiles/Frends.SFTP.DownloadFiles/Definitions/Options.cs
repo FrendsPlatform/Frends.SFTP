@@ -52,6 +52,22 @@ public class Options
     public string DestinationFileExtension { get; set; }
 
     /// <summary>
+    /// Whether to replace characters that are invalid in Windows file names when saving downloaded files.
+    /// </summary>
+    /// <example>true</example>
+    [DefaultValue(false)]
+    public bool ReplaceInvalidCharsInDownloadFileName { get; set; }
+
+    /// <summary>
+    /// Text used to replace characters that are invalid in Windows file names.
+    /// </summary>
+    /// <example>_</example>
+    [DefaultValue("_")]
+    [UIHint(nameof(ReplaceInvalidCharsInDownloadFileName), "", true)]
+    [DisplayFormat(DataFormatString = "Text")]
+    public string InvalidCharReplacement { get; set; } = "_";
+
+    /// <summary>
     /// Should the destination directories be created if they do not exist. May not work on all servers.
     /// </summary>
     /// <example>true</example>

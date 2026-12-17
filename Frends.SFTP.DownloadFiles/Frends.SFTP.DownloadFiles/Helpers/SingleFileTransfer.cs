@@ -44,11 +44,21 @@ internal class SingleFileTransfer
             }
         }
 
-        DestinationFileWithMacrosExpanded = Path.Combine(
-            finalDestinationDirectory,
-            renamingPolicy.CreateRemoteFileName(
-                file.Name,
-                context.Destination.FileName));
+        var destinationFileName = renamingPolicy.CreateRemoteFileName(
+            file.Name,
+            context.Destination.FileName);
+        if (context.Options.ReplaceInvalidCharsInDownloadFileName)
+        {
+            var destinationFileDirectory = Path.GetDirectoryName(destinationFileName);
+            var sanitizedFileName = ReplaceWindowsInvalidFileNameCharacters(
+                Path.GetFileName(destinationFileName),
+                context.Options.InvalidCharReplacement);
+            destinationFileName = string.IsNullOrEmpty(destinationFileDirectory)
+                ? sanitizedFileName
+                : Path.Combine(destinationFileDirectory, sanitizedFileName);
+        }
+
+        DestinationFileWithMacrosExpanded = Path.Combine(finalDestinationDirectory, destinationFileName);
 
         WorkFileInfo = new WorkFileInfo(file.Name, Path.GetFileName(DestinationFileWithMacrosExpanded), BatchContext.TempWorkDir, Guid.NewGuid().ToString() + ".tmp");
 
@@ -171,6 +181,26 @@ internal class SingleFileTransfer
         return !string.IsNullOrEmpty(path) && File.Exists(path);
     }
 
+    private static string ReplaceWindowsInvalidFileNameCharacters(string fileName, string replacement)
+    {
+        ArgumentNullException.ThrowIfNull(replacement);
+
+        // Windows does not allow control characters U+0000 through U+001F in file names.
+        const char lastInvalidControlCharacter = '\u001F';
+        const string invalidCharacters = "<>:\"/\\|?*";
+        if (replacement.Any(character => character <= lastInvalidControlCharacter || invalidCharacters.Contains(character)))
+            throw new ArgumentException("Replacement text cannot contain characters that are invalid in Windows file names.", nameof(replacement));
+
+        foreach (var character in fileName.Where(character => character <= lastInvalidControlCharacter || invalidCharacters.Contains(character)).Distinct())
+        {
+            fileName = fileName.Replace(character.ToString(), replacement);
+        }
+
+        fileName = fileName.TrimEnd(' ', '.');
+
+        return string.IsNullOrWhiteSpace(fileName) ? "unnamed" : fileName;
+    }
+
     private async Task GetSourceFile(CancellationToken cancellationToken)
     {
         if (BatchContext.Options.RenameSourceFileBeforeTransfer)
@@ -185,21 +215,15 @@ internal class SingleFileTransfer
         using var fs = File.Open(
             Path.Combine(WorkFileInfo.WorkFileDir, WorkFileInfo.SafeTempFileName),
             FileMode.Create);
-        var asynch = Client.BeginDownloadFile(SourceFileDuringTransfer, fs);
-
-        var sftpAsynch = asynch as SftpDownloadAsyncResult;
-
-        while (sftpAsynch != null && !sftpAsynch.IsCompleted)
+        try
         {
-            if (cancellationToken.IsCancellationRequested)
-            {
-                sftpAsynch.IsDownloadCanceled = true;
-                logger.NotifyError(BatchContext, "Operation was cancelled from UI.", new OperationCanceledException());
-                cancellationToken.ThrowIfCancellationRequested();
-            }
+            await Client.DownloadFileAsync(SourceFileDuringTransfer, fs, cancellationToken);
         }
-
-        Client.EndDownloadFile(asynch);
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            logger.NotifyError(BatchContext, "Operation was cancelled from UI.", new OperationCanceledException());
+            throw;
+        }
     }
 
     private bool DestinationFileExists(string path)
