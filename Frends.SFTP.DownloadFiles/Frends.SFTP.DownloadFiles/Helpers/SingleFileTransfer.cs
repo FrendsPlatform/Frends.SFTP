@@ -49,9 +49,13 @@ internal class SingleFileTransfer
             context.Destination.FileName);
         if (context.Options.ReplaceInvalidCharsInDownloadFileName)
         {
-            destinationFileName = ReplaceWindowsInvalidFileNameCharacters(
-                destinationFileName,
+            var destinationFileDirectory = Path.GetDirectoryName(destinationFileName);
+            var sanitizedFileName = ReplaceWindowsInvalidFileNameCharacters(
+                Path.GetFileName(destinationFileName),
                 context.Options.InvalidCharReplacement);
+            destinationFileName = string.IsNullOrEmpty(destinationFileDirectory)
+                ? sanitizedFileName
+                : Path.Combine(destinationFileDirectory, sanitizedFileName);
         }
 
         DestinationFileWithMacrosExpanded = Path.Combine(finalDestinationDirectory, destinationFileName);
@@ -211,24 +215,15 @@ internal class SingleFileTransfer
         using var fs = File.Open(
             Path.Combine(WorkFileInfo.WorkFileDir, WorkFileInfo.SafeTempFileName),
             FileMode.Create);
-        var asynch = Client.BeginDownloadFile(SourceFileDuringTransfer, fs);
-
-        var sftpAsynch = asynch as SftpDownloadAsyncResult;
-
-        if (sftpAsynch != null && !sftpAsynch.IsCompleted)
+        try
         {
-            // Block until the download finishes or cancellation is requested, instead of busy-polling.
-            var signaled = WaitHandle.WaitAny([sftpAsynch.AsyncWaitHandle, cancellationToken.WaitHandle]);
-
-            if (signaled == 1 && !sftpAsynch.IsCompleted)
-            {
-                sftpAsynch.IsDownloadCanceled = true;
-                logger.NotifyError(BatchContext, "Operation was cancelled from UI.", new OperationCanceledException());
-                cancellationToken.ThrowIfCancellationRequested();
-            }
+            await Client.DownloadFileAsync(SourceFileDuringTransfer, fs, cancellationToken);
         }
-
-        Client.EndDownloadFile(asynch);
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            logger.NotifyError(BatchContext, "Operation was cancelled from UI.", new OperationCanceledException());
+            throw;
+        }
     }
 
     private bool DestinationFileExists(string path)

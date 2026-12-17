@@ -248,8 +248,10 @@ namespace Frends.SFTP.DownloadFiles.Tests
             var destination = new Destination
             {
                 Directory = _destWorkDir,
-                Action = DestinationAction.Error
+                Action = DestinationAction.Error,
+                FileName = $"sub/{sourceFileName}"
             };
+            Directory.CreateDirectory(Path.Combine(destination.Directory, "sub"));
             var options = new Options
             {
                 ThrowErrorOnFailure = true,
@@ -267,7 +269,7 @@ namespace Frends.SFTP.DownloadFiles.Tests
                 options,
                 CancellationToken.None);
 
-            var expectedPath = Path.Combine(destination.Directory, expectedFileName);
+            var expectedPath = Path.Combine(destination.Directory, "sub", expectedFileName);
             Assert.IsTrue(result.Success);
             Assert.AreEqual(1, result.SuccessfulTransferCount);
             Assert.AreEqual(expectedPath, result.TransferredDestinationFilePaths.Single());
