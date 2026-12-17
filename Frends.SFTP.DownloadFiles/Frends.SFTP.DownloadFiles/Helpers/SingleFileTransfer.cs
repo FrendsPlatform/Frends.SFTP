@@ -222,7 +222,7 @@ internal class SingleFileTransfer
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             logger.NotifyError(BatchContext, "Operation was cancelled from UI.", new OperationCanceledException());
-            throw;
+            throw new OperationCanceledException(cancellationToken);
         }
     }
 
